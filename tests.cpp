@@ -5,11 +5,16 @@
 #include <string>
 #include <stdexcept>
 
-#include "json.hpp"
-#include "log_data.hpp"
-#include "repository.hpp"
-#include "log_repository.hpp"
-#include "file_repository.hpp"
+// Core includes.
+
+#include "./core/json/json.hpp"
+#include "./core/logging/log_data.hpp"
+#include "./core/storage/repository.hpp"
+#include "./core/logging/log_repository.hpp"
+
+// App includes.
+
+#include "./app/file_repository.hpp"
 
 void testLogModels() {
     const logging::FileLogData fileLog("Stored", "files/a.csv", "csv", 22);
