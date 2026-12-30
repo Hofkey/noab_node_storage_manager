@@ -9,17 +9,17 @@
 
 namespace logging {
 
-template<class Log>
-class LogRepository : public storage::Repository<Log> {
+    template<class Log>
+    class LogRepository : public storage::Repository<Log> {
 
-    static_assert(std::is_base_of_v<LogData, Log>,
-            "Log model must be a derivative of LogData.");
+        static_assert(std::is_base_of_v<LogData, Log>,
+                "Log model must be a derivative of LogData.");
 
-    public:
-    explicit LogRepository(std::filesystem::path storageDirectory) 
-        : storage::Repository<Log>(storageDirectory / (std::string(Log::typeName) + ".log")) {
-        std::filesystem::create_directories(storageDirectory);
-    }
-};
+        public:
+        explicit LogRepository(std::filesystem::path storageDirectory) 
+            : storage::Repository<Log>(storageDirectory / (std::string(Log::typeName) + ".log")) {
+            std::filesystem::create_directories(storageDirectory);
+        }
+    };
 
 }

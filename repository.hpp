@@ -19,73 +19,73 @@
  */
 
 namespace storage {
-template<class Model>
-class Repository {
-    public:
-    explicit Repository(std::filesystem::path storageFile) :
-        storageFile_(std::move(storageFile))
-    {}
+    template<class Model>
+    class Repository {
+        public:
+            explicit Repository(std::filesystem::path storageFile) :
+                storageFile_(std::move(storageFile))
+            {}
 
-    static std::string serialize(const Model& model) {
-        std::string out = "{";
+            static std::string serialize(const Model& model) {
+                std::string out = "{";
 
-        std::apply(
-            [&](const auto&... fields) {
-                bool first = true;
+                std::apply(
+                    [&](const auto&... fields) {
+                        bool first = true;
 
-                const auto append = [&](std::string_view name, const auto& value) {
-                    if (!first) {
-                        out += ", ";
-                    }
+                        const auto append = [&](std::string_view name, const auto& value) {
+                            if (!first) {
+                                out += ", ";
+                            }
 
-                    first = false;
+                            first = false;
 
-                    json::helpers::appendQuoted(out, name);
-                    out += ":";
-                    json::helpers::appendValue(out, value);
-                };
-                (append(fields.name, model.*(fields.value)), ...);
-            },
-            describe(static_cast<const Model*>(nullptr))); // describe from hidden friend.
+                            json::helpers::appendQuoted(out, name);
+                            out += ":";
+                            json::helpers::appendValue(out, value);
+                        };
+                        (append(fields.name, model.*(fields.value)), ...);
+                    },
+                    describe(static_cast<const Model*>(nullptr))); // describe from hidden friend.
 
-        out += "}";
+                out += "}";
 
-        return out;
-    }
+                return out;
+            }
 
-    void store(const Model& model) const {
-        std::ofstream out(storageFile_, std::ios::app);
+            void store(const Model& model) const {
+                std::ofstream out(storageFile_, std::ios::app);
 
-        if (!out) {
-           throw std::runtime_error("Could not open " + storageFile_.string());
-        }
+                if (!out) {
+                throw std::runtime_error("Could not open " + storageFile_.string());
+                }
 
-        out << serialize(model) << '\n';
+                out << serialize(model) << '\n';
 
-        if(!out.flush()) {
-            throw std::runtime_error("Could not write to " + storageFile_.string());
-        }
-    }
+                if(!out.flush()) {
+                    throw std::runtime_error("Could not write to " + storageFile_.string());
+                }
+            }
 
-    template<class Other>
-    void store(const Other&) const = delete;
+            template<class Other>
+            void store(const Other&) const = delete;
 
-    void printStore(std::ostream& os) const {
-        std::ifstream in(storageFile_);
-        std::string line;
+            void printStore(std::ostream& os) const {
+                std::ifstream in(storageFile_);
+                std::string line;
 
-        while (std::getline(in, line)) {
-            os << line << '\n';
-        }
-    }
+                while (std::getline(in, line)) {
+                    os << line << '\n';
+                }
+            }
 
-    const std::filesystem::path& storePath() const noexcept { 
-        return storageFile_; 
-    }
+            const std::filesystem::path& storePath() const noexcept { 
+                return storageFile_; 
+            }
 
-    private:
-        std::filesystem::path storageFile_;
-};
+        private:
+            std::filesystem::path storageFile_;
+    };
 
 }
 
