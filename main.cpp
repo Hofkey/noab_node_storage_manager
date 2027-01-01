@@ -1,16 +1,17 @@
 #include <iostream>
-#include <variant>
-#include <vector>
 
-#include "./core/lib/node_lib.hpp"
-#include "./core/logging/log_data.hpp"
-#include "./core/storage/repository.hpp"
+#include "core/logging/log_data.hpp"
+#include "app/service/log_service.hpp"
 
 int main() {
-    std::vector<logging::LogVariant> pendingLogs;
+    app::service::LogService logService(
+        logging::LogRepository<logging::LogData>("logs.log"),
+        logging::LogRepository<logging::FileLogData>("file_logs.log")
+    );
 
-    const logging::LogData log("Hallo!! \n");
-    const std::string serialized = storage::Repository<logging::LogData>::serialize(log);
+    logService.addPendingLog(logging::LogData("Hallo!! \n"));
 
-    std::cout << serialized;
+    logService.processPendingLogs();
+
+    logService.printAllLogs(std::cout);
 }

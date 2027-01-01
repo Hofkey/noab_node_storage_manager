@@ -32,17 +32,35 @@ namespace app {
                 * When we are to deal with network traffice, it may also be easier
                 * to implement proper locks here.
                 */
-                void addPendingLog(logging::LogVariant log) {
+                void addPendingLog(logging::LogData log) {
                     pendingLogs_.emplace_back(std::move(log));
                 }
 
-                const void processPendingLogs() {
+                void processPendingLogs() const {
                     for (const logging::LogVariant& entry : pendingLogs_) {
                         std::visit(lib::functionCallPack {
                             [&](const logging::LogData& log) { logRepository_.store(log); },
                             [&](const logging::FileLogData& fileLog) { fileLogRepository_.store(fileLog); }
                         }, entry);
                     }
+                }
+
+                void printAllLogs(std::ostream& os) const {
+                    logRepository_.printStore(os);
+                    fileLogRepository_.printStore(os);
+                }
+                
+                void printGeneralLogs(std::ostream& os) const {
+                    logRepository_.printStore(os);
+                }
+
+                void printFileLogs(std::ostream& os) const {
+                    fileLogRepository_.printStore(os);
+                }
+
+                void printLogPaths(std::ostream& os) const {
+                    os << "Log path: " << logRepository_.storePath() << '\n';
+                    os << "File log path: " << fileLogRepository_.storePath() << '\n';
                 }
 
             private:
